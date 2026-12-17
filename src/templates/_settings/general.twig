@@ -1,0 +1,129 @@
+{% import '_includes/forms.twig' as forms %}
+
+{% set idPrefix = craftSite.handle %}
+{% set fieldName = 'sites[' ~ craftSite.uid ~ ']' %}
+{% set handleEnv = '<code>TRACKING_INGEST_KEY_' ~ craftSite.handle|upper ~ '</code>' %}
+{% set globalEnv = '<code>TRACKING_INGEST_KEY</code>' %}
+{% set urlEnv = '<code>TRACKING_INGEST_URL_' ~ craftSite.handle|upper ~ '</code>' %}
+{% if solo %}
+    {% set ingestInstructions = 'The ingest key can be saved here, or defined with {handleEnv} or {globalEnv}.'|t('nerditbetter', { handleEnv: handleEnv, globalEnv: globalEnv }) %}
+{% else %}
+    {% set ingestInstructions = 'The ingest key can be saved here, or defined with the environment variable {env}.'|t('nerditbetter', { env: handleEnv }) %}
+{% endif %}
+{% set envKey = plugin.capture.envIngestKey(craftSite) %}
+{% set urlInstructions = 'Leave the URL empty to use the installation default. {env} overrides a URL saved here.'|t('nerditbetter', { env: urlEnv }) %}
+{% set envUrl = plugin.capture.envIngestUrl(craftSite) %}
+
+{% set websiteTrackingInstructions = [
+    'Enables the website script, browser event collection, and visitor cookie handling. Server-side Formie and Twig events are configured separately.'|t('nerditbetter'),
+    'Internal links to other pages are not recorded as an extra click.'|t('nerditbetter'),
+]|join("\n\n") %}
+
+{% set effectiveCookie = plugin.capture.cookieName(siteSettings, craftSite) %}
+{% set cookieValue = siteSettings.getErrors('visitorCookie') ? siteSettings.visitorCookie : effectiveCookie %}
+{% set cookieInstructions = [
+    'Name of the cookie that recognizes website visitors across sessions.'|t('nerditbetter'),
+    'Default: `nerditbetter`. When another site on the same host uses that name, the site handle is appended. Changing the cookie name records returning visitors as new visitors.'|t('nerditbetter'),
+] %}
+{% if cookieValue != siteSettings.visitorCookie %}
+    {% set cookieInstructions = cookieInstructions|merge([
+        'Visitors on this site are recognized with the cookie {name}.'|t('nerditbetter', { name: '`' ~ cookieValue ~ '`' }),
+    ]) %}
+{% endif %}
+{% set cookieInstructions = cookieInstructions|join("\n\n") %}
+
+{% namespace 'settings' %}
+    {% if envKey %}
+        {{ forms.textField({
+            label: 'Ingest key'|t('nerditbetter'),
+            id: idPrefix ~ '-ingestKeyEnv',
+            value: envKey,
+            disabled: true,
+            instructions: ingestInstructions,
+        }) }}
+        {{ hiddenInput(fieldName ~ '[ingestKey]', siteSettings.ingestKey) }}
+    {% else %}
+        {{ forms.textField({
+            label: 'Ingest key'|t('nerditbetter'),
+            id: idPrefix ~ '-ingestKey',
+            name: fieldName ~ '[ingestKey]',
+            data: { 'error-key': 'ingestKey' },
+            value: siteSettings.ingestKey,
+            disabled: readOnly,
+            errors: siteSettings.getErrors('ingestKey'),
+            instructions: ingestInstructions,
+        }) }}
+    {% endif %}
+
+    {% if envUrl %}
+        {{ forms.textField({
+            label: 'Ingest URL'|t('nerditbetter'),
+            id: idPrefix ~ '-ingestUrlEnv',
+            value: envUrl,
+            disabled: true,
+            instructions: urlInstructions,
+        }) }}
+        {{ hiddenInput(fieldName ~ '[ingestUrl]', siteSettings.ingestUrl) }}
+    {% else %}
+        {{ forms.textField({
+            label: 'Ingest URL'|t('nerditbetter'),
+            id: idPrefix ~ '-ingestUrl',
+            name: fieldName ~ '[ingestUrl]',
+            data: { 'error-key': 'ingestUrl' },
+            value: siteSettings.ingestUrl,
+            disabled: readOnly,
+            errors: siteSettings.getErrors('ingestUrl'),
+            instructions: urlInstructions,
+        }) }}
+    {% endif %}
+
+    {{ forms.lightswitchField({
+        label: 'Enable website tracking'|t('nerditbetter'),
+        instructions: websiteTrackingInstructions,
+        id: idPrefix ~ '-active',
+        name: fieldName ~ '[active]',
+        on: siteSettings.active,
+        disabled: readOnly,
+        toggle: idPrefix ~ '-tracking-client',
+    }) }}
+
+    {% tag 'div' with {
+        id: idPrefix ~ '-tracking-client',
+        class: not siteSettings.active ? 'hidden',
+    } %}
+        {{ forms.lightswitchField({
+            label: 'Capture page views'|t('nerditbetter'),
+            instructions: 'Records page views, scroll depth, and engagement. Core Web Vitals and session recordings also require page views.'|t('nerditbetter'),
+            id: idPrefix ~ '-capturePageview',
+            name: fieldName ~ '[capturePageview]',
+            on: siteSettings.capturePageview,
+            disabled: readOnly,
+            toggle: idPrefix ~ '-tracking-pageviews',
+        }) }}
+        {% tag 'div' with {
+            id: idPrefix ~ '-tracking-pageviews',
+            class: not siteSettings.capturePageview ? 'hidden',
+        } %}
+            {{ forms.lightswitchField({
+                label: 'Capture Core Web Vitals'|t('nerditbetter'),
+                instructions: 'Records the Core Web Vitals (LCP, INP, and CLS) from real visits to the website. The script for this is loaded after the page has rendered.'|t('nerditbetter'),
+                id: idPrefix ~ '-captureWebVitals',
+                name: fieldName ~ '[captureWebVitals]',
+                on: siteSettings.captureWebVitals,
+                disabled: readOnly,
+            }) }}
+        {% endtag %}
+    {% endtag %}
+
+    {{ forms.textField({
+        label: 'Cookie name'|t('nerditbetter'),
+        instructions: cookieInstructions,
+        id: idPrefix ~ '-visitorCookie',
+        name: fieldName ~ '[visitorCookie]',
+        data: { 'error-key': 'visitorCookie' },
+        value: cookieValue,
+        required: true,
+        disabled: readOnly,
+        errors: siteSettings.getErrors('visitorCookie'),
+    }) }}
+{% endnamespace %}

@@ -1,0 +1,15 @@
+<a href="{{ url('settings/plugins/nerditbetter', { site: site.handle }) }}" class="btn">
+    <span class="inline-flex">
+        <span class="cp-icon">{{ iconSvg('settings') }}</span>
+        <span class="label">{{ 'Settings'|t('app') }}</span>
+    </span>
+</a>
+{% if events is not empty %}
+    <form id="nb-clear" method="post" accept-charset="UTF-8" data-confirm="{{ 'Delete all stored events for this site, including events waiting to be sent?'|t('nerditbetter') }}">
+        {{ csrfInput() }}
+        {{ actionInput('nerditbetter/events/clear') }}
+        {{ redirectInput(url('nerditbetter', { site: site.handle })) }}
+        {{ hiddenInput('siteUid', site.uid) }}
+        <button type="submit" class="btn">{{ 'Clear all'|t('nerditbetter') }}</button>
+    </form>
+{% endif %}

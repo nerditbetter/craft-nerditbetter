@@ -1,0 +1,64 @@
+{% import '_includes/forms.twig' as forms %}
+
+{% set idPrefix = craftSite.handle %}
+{% set fieldName = 'sites[' ~ craftSite.uid ~ ']' %}
+
+{% set signalChoices = [
+    { label: 'Follow the consent banner'|t('nerditbetter'), value: 'banner' },
+    { label: 'Always allow (Granted)'|t('nerditbetter'), value: 'granted' },
+    { label: 'Always deny (Denied)'|t('nerditbetter'), value: 'denied' },
+] %}
+
+{% namespace 'settings' %}
+    <h3>{{ 'Consent settings'|t('nerditbetter') }}</h3>
+    <div class="instructions">{{ 'By default, tracking follows the consent signals of the website. For testing, these can be overridden individually.'|t('nerditbetter')|md }}</div>
+    <p class="warning with-icon">{{ 'Privacy notice: Manually overriding the consent signals does not replace the consent required from website visitors.'|t('nerditbetter') }}</p>
+
+    {{ forms.selectField({
+        label: 'Analytics Storage'|t('nerditbetter'),
+        instructions: 'Controls the use of cookies for website analytics and for recognizing website visitors.'|t('nerditbetter'),
+        id: idPrefix ~ '-analyticsStorage',
+        name: fieldName ~ '[analyticsStorage]',
+        data: { 'error-key': 'analyticsStorage' },
+        options: signalChoices,
+        value: siteSettings.analyticsStorage,
+        disabled: readOnly,
+        errors: siteSettings.getErrors('analyticsStorage'),
+    }) }}
+
+    {{ forms.selectField({
+        label: 'Ad Storage'|t('nerditbetter'),
+        instructions: 'Controls the use of cookies and similar storage technologies for advertising.'|t('nerditbetter'),
+        id: idPrefix ~ '-adStorage',
+        name: fieldName ~ '[adStorage]',
+        data: { 'error-key': 'adStorage' },
+        options: signalChoices,
+        value: siteSettings.adStorage,
+        disabled: readOnly,
+        errors: siteSettings.getErrors('adStorage'),
+    }) }}
+
+    {{ forms.selectField({
+        label: 'Ad User Data'|t('nerditbetter'),
+        instructions: 'Controls whether user data may be sent to Google for advertising.'|t('nerditbetter'),
+        id: idPrefix ~ '-adUserData',
+        name: fieldName ~ '[adUserData]',
+        data: { 'error-key': 'adUserData' },
+        options: signalChoices,
+        value: siteSettings.adUserData,
+        disabled: readOnly,
+        errors: siteSettings.getErrors('adUserData'),
+    }) }}
+
+    {{ forms.selectField({
+        label: 'Ad Personalization'|t('nerditbetter'),
+        instructions: 'Controls whether data may be used for personalized advertising and remarketing.'|t('nerditbetter'),
+        id: idPrefix ~ '-adPersonalization',
+        name: fieldName ~ '[adPersonalization]',
+        data: { 'error-key': 'adPersonalization' },
+        options: signalChoices,
+        value: siteSettings.adPersonalization,
+        disabled: readOnly,
+        errors: siteSettings.getErrors('adPersonalization'),
+    }) }}
+{% endnamespace %}

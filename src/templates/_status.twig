@@ -1,0 +1,16 @@
+{% set color = {
+    sent: 'green',
+    pending: 'orange',
+    rejected: 'red',
+    dropped: 'red',
+}[status] ?? 'gray' %}
+{% set label = {
+    sent: 'Sent'|t('nerditbetter'),
+    pending: 'Pending'|t('nerditbetter'),
+    rejected: 'Rejected'|t('nerditbetter'),
+    dropped: 'Dropped'|t('nerditbetter'),
+}[status] ?? status %}
+<span class="status-label {{ color }}">
+    <span class="status {{ color }}" role="img" aria-label="{{ 'Status'|t('nerditbetter') }}: {{ label }}"></span>
+    <span class="status-label-text">{{ label }}</span>
+</span>

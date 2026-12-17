@@ -1,0 +1,113 @@
+{% import "_includes/forms" as forms %}
+
+{% set typeLabel = event.typePhrase|t('nerditbetter') %}
+{% if event.name == 'update' %}
+    {% set typeLabel = typeLabel ~ ' · ' ~ ('Update'|t('nerditbetter')) %}
+{% elseif event.name %}
+    {% set typeLabel = typeLabel ~ ' · ' ~ event.name %}
+{% endif %}
+{% set originLabel = event.origin == 'client' ? 'Client'|t('nerditbetter') : (event.origin == 'server' ? 'Server'|t('nerditbetter') : event.origin) %}
+
+<div class="nb-detail-summary">
+    {% include 'nerditbetter/_status' with { status: event.status } %}
+    <span>{{ event.time }}</span>
+    {% if originLabel %}
+        <span>{{ originLabel }}</span>
+    {% endif %}
+    {% if event.httpStatus %}
+        <span>HTTP {{ event.httpStatus }}</span>
+    {% endif %}
+    <span>{{ event.attempts }} {{ event.attempts == '1' ? 'attempt'|t('nerditbetter') : 'attempts'|t('nerditbetter') }}</span>
+    {% if event.reason and event.reason != 'accepted' %}
+        <span class="nb-detail-summary__reason">{{ event.reason }}</span>
+    {% endif %}
+</div>
+
+{{ forms.textField({
+    first: true,
+    label: 'Event ID'|t('nerditbetter'),
+    id: 'event-id',
+    class: 'code',
+    value: event.eventId,
+    disabled: true,
+}) }}
+{{ forms.textField({
+    label: 'Type'|t('nerditbetter'),
+    id: 'type',
+    value: typeLabel,
+    disabled: true,
+}) }}
+{% if event.site %}
+    {{ forms.textField({
+        label: 'Site'|t('nerditbetter'),
+        id: 'site',
+        value: event.site,
+        disabled: true,
+    }) }}
+{% endif %}
+{% if event.url %}
+    {{ forms.textField({
+        label: 'URL'|t('nerditbetter'),
+        id: 'page-url',
+        class: 'code',
+        value: event.url,
+        disabled: true,
+    }) }}
+{% endif %}
+{% if event.visitorId %}
+    {{ forms.textField({
+        label: 'Visitor ID'|t('nerditbetter'),
+        id: 'visitor-id',
+        class: 'code',
+        value: event.visitorId,
+        disabled: true,
+    }) }}
+{% endif %}
+
+<div id="details">
+    <h2>{{ 'Request'|t('nerditbetter') }}</h2>
+    <pre class="nb-json">{{ event.requestJson }}</pre>
+
+    <h2>{{ 'Response'|t('nerditbetter') }}</h2>
+    {% if event.responseJson %}
+        <pre class="nb-json">{{ event.responseJson }}</pre>
+    {% else %}
+        <p class="zilch">{{ 'No response was stored.'|t('nerditbetter') }}</p>
+    {% endif %}
+
+    <h2>{{ 'Cookies'|t('nerditbetter') }}</h2>
+    {% if event.cookiesJson %}
+        <pre class="nb-json">{{ event.cookiesJson }}</pre>
+    {% else %}
+        <p class="zilch">{{ 'No cookies were set.'|t('nerditbetter') }}</p>
+    {% endif %}
+</div>
+
+{% css %}
+.nb-detail-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    align-items: center;
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--gray-200);
+    color: var(--gray-600);
+    font-size: 13px;
+}
+.nb-detail-summary__reason {
+    color: var(--red-600, var(--gray-800));
+}
+.nb-json {
+    margin: 0 0 1.5rem;
+    padding: 0.75rem 1rem;
+    max-height: 28rem;
+    overflow: auto;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--medium-border-radius, 4px);
+    background: var(--gray-050);
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre;
+}
+{% endcss %}

@@ -1,0 +1,21 @@
+{{ hiddenInput('site', craftSite.handle) }}
+
+<div id="settings">
+    {% if siteSettings.hasErrors %}
+        <ul class="errors">
+            {% for messages in siteSettings.getErrors() %}
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% include 'nerditbetter/_settings/general' %}
+    {% include 'nerditbetter/_settings/forms' %}
+    {% include 'nerditbetter/_settings/consent' %}
+</div>
+
+<div id="information" class="hidden">
+    {% include 'nerditbetter/_settings/information' %}
+</div>

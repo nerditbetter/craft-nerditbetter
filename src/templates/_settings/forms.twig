@@ -1,0 +1,63 @@
+{% import '_includes/forms.twig' as forms %}
+
+{% set idPrefix = craftSite.handle %}
+{% set fieldName = 'sites[' ~ craftSite.uid ~ ']' %}
+
+{% set mappingInstructions = [
+    'The form fields used to assign contact details are defined here. The field handles apply to every form.'|t('nerditbetter'),
+    'Automatic uses the first matching email, phone, or name field.'|t('nerditbetter'),
+    'Company, job title, city, postal code, region, and country must be assigned explicitly with a field handle. Country must be sent as a two-letter ISO country code (for example DE, AT, or CH).'|t('nerditbetter'),
+    'Only the fields defined here are submitted.'|t('nerditbetter'),
+]|join("\n\n") %}
+
+{% set automaticOption = { label: 'Automatic'|t('nerditbetter'), value: '' } %}
+{% set omitOption = { label: "Don't submit"|t('nerditbetter'), value: '-' } %}
+{% set autoOptions = [automaticOption, omitOption]|merge(fields) %}
+{% set explicitOptions = [omitOption]|merge(fields) %}
+{% set saved = siteSettings.formUserFields %}
+{% set roles = [
+    { key: 'email', id: 'formUserEmail', label: 'Email'|t('nerditbetter'), auto: true },
+    { key: 'phone', id: 'formUserPhone', label: 'Phone'|t('nerditbetter'), auto: true },
+    { key: 'firstName', id: 'formUserFirstName', label: 'First name'|t('nerditbetter'), auto: true },
+    { key: 'lastName', id: 'formUserLastName', label: 'Last name'|t('nerditbetter'), auto: true },
+    { key: 'company', id: 'formUserCompany', label: 'Company'|t('nerditbetter'), auto: false },
+    { key: 'jobTitle', id: 'formUserJobTitle', label: 'Job title'|t('nerditbetter'), auto: false },
+    { key: 'city', id: 'formUserCity', label: 'City'|t('nerditbetter'), auto: false },
+    { key: 'postalCode', id: 'formUserPostalCode', label: 'Postal code'|t('nerditbetter'), auto: false },
+    { key: 'region', id: 'formUserRegion', label: 'Region'|t('nerditbetter'), auto: false },
+    { key: 'country', id: 'formUserCountry', label: 'Country (ISO)'|t('nerditbetter'), auto: false },
+] %}
+
+{% namespace 'settings' %}
+    {{ forms.lightswitchField({
+        label: 'Formie form tracking (server-side)'|t('nerditbetter'),
+        instructions: 'Records a successfully submitted Formie form automatically as a server-side tracking event. Incomplete submissions, spam, and failed payments are not recorded.'|t('nerditbetter'),
+        id: idPrefix ~ '-captureFormieSubmit',
+        name: fieldName ~ '[captureFormieSubmit]',
+        on: siteSettings.captureFormieSubmit,
+        disabled: readOnly,
+        toggle: idPrefix ~ '-formie-fields',
+    }) }}
+
+    {% tag 'div' with {
+        id: idPrefix ~ '-formie-fields',
+        class: not siteSettings.captureFormieSubmit ? 'hidden',
+    } %}
+        <h3>{{ 'Form field mapping'|t('nerditbetter') }}</h3>
+        <div class="instructions">{{ mappingInstructions|md }}</div>
+        {% if fields is empty %}
+            <p>{{ 'Formie has no form fields, or Formie is not installed.'|t('nerditbetter') }}</p>
+        {% else %}
+            {% for role in roles %}
+                {{ forms.selectField({
+                    label: role.label,
+                    id: idPrefix ~ '-' ~ role.id,
+                    name: fieldName ~ '[formUserFields][' ~ role.key ~ ']',
+                    value: saved[role.key] ?? (role.auto ? '' : '-'),
+                    options: role.auto ? autoOptions : explicitOptions,
+                    disabled: readOnly,
+                }) }}
+            {% endfor %}
+        {% endif %}
+    {% endtag %}
+{% endnamespace %}

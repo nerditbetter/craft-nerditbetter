@@ -1,0 +1,115 @@
+{% set headTag = '<code>&lt;head&gt;</code>' %}
+{% set eventAttribute = '<code>data-nb-event</code>' %}
+{% set propAttribute = '<code>data-nb-prop-*</code>' %}
+{% set trackCall = '<code>nb.track()</code>' %}
+{% set identifyCall = '<code>nb.identify()</code>' %}
+{% set valueCode = '<code>value</code>' %}
+{% set currencyCode = '<code>currency</code>' %}
+{% set transactionCode = '<code>transaction_id</code>' %}
+
+{% set catalog = [
+    { name: 'click', description: 'General click'|t('nerditbetter') },
+    { name: 'phone_click', description: 'Click on a phone link'|t('nerditbetter') },
+    { name: 'email_click', description: 'Click on an email link'|t('nerditbetter') },
+    { name: 'file_download', description: 'Click on a download link'|t('nerditbetter') },
+    { name: 'outbound_click', description: 'Click on an external link'|t('nerditbetter') },
+    { name: 'site_search', description: 'Internal site search'|t('nerditbetter') },
+    { name: 'form_start', description: 'Start of a form interaction'|t('nerditbetter') },
+    { name: 'form_submit', description: 'Form submission'|t('nerditbetter') },
+    { name: 'video_start', description: 'Start of a video'|t('nerditbetter') },
+    { name: 'video_progress', description: 'Playback progress of a video'|t('nerditbetter') },
+    { name: 'video_complete', description: 'Video played to the end'|t('nerditbetter') },
+    { name: 'sign_up', description: 'Sign-up'|t('nerditbetter') },
+    { name: 'sign_in', description: 'Sign-in'|t('nerditbetter') },
+    { name: 'purchase', description: 'Completed purchase'|t('nerditbetter') },
+] %}
+
+    <h2>{{ 'Client-side tracking'|t('nerditbetter') }}</h2>
+    <p>{{ 'When website tracking is enabled, the tracking script is included automatically at the end of the {head}. Page information is provided as data attributes on the script tag.'|t('nerditbetter', { head: headTag })|raw }}</p>
+
+    <h3>{{ 'Automatic event tracking'|t('nerditbetter') }}</h3>
+    <p>{{ 'The following interactions are recorded automatically:'|t('nerditbetter') }}</p>
+    <ul class="bullets">
+        <li>{{ 'Button clicks'|t('nerditbetter') }}</li>
+        <li>{{ 'Clicks on in-page anchors'|t('nerditbetter') }}</li>
+        <li>{{ 'Opening collapsible elements'|t('nerditbetter') }}</li>
+        <li>{{ 'Clicks on phone and email links'|t('nerditbetter') }}</li>
+        <li>{{ 'Clicks on file downloads'|t('nerditbetter') }}</li>
+        <li>{{ 'Clicks on external links'|t('nerditbetter') }}</li>
+    </ul>
+    <p>{{ 'The visible text of the clicked element is used as the name. The event type is determined automatically from the interaction or the link target.'|t('nerditbetter') }}</p>
+    <p>{{ 'Internal links to other pages are not recorded as an extra click. Closing a collapsible element is not recorded either.'|t('nerditbetter') }}</p>
+
+    <h3>{{ 'Custom events with HTML attributes'|t('nerditbetter') }}</h3>
+    <p>{{ 'A custom event can be defined with the {attribute} attribute. Additional event parameters can be sent with {props}.'|t('nerditbetter', {
+        attribute: eventAttribute,
+        props: propAttribute,
+    })|raw }}</p>
+    <pre><code>&lt;a href="tel:+4930123456" data-nb-event="phone_click"&gt;Anrufen&lt;/a&gt;
+
+&lt;a href="mailto:hallo@example.com" data-nb-event="email_click"&gt;E-Mail&lt;/a&gt;
+
+&lt;a href="/angebot.pdf" data-nb-event="file_download" data-nb-prop-file_name="angebot.pdf"&gt;PDF&lt;/a&gt;</code></pre>
+
+    <h3>{{ 'Custom events with JavaScript'|t('nerditbetter') }}</h3>
+    <p>{{ '{track} sends a custom event. {identify} can assign known contact details to a visitor.'|t('nerditbetter', {
+        track: trackCall,
+        identify: identifyCall,
+    })|raw }}</p>
+    <pre><code>nb.track("sign_up");
+
+nb.track("purchase", {
+    value: 49,
+    currency: "EUR",
+    transaction_id: "1001"
+});
+
+nb.identify({
+    email: "ada@example.com",
+    first_name: "Ada"
+});</code></pre>
+
+    <h3>{{ 'Predefined events'|t('nerditbetter') }}</h3>
+    <p>{{ 'The following event names are available:'|t('nerditbetter') }}</p>
+    <table class="data fullwidth">
+        <thead>
+            <tr>
+                <th scope="col">{{ 'Event'|t('nerditbetter') }}</th>
+                <th scope="col">{{ 'Description'|t('nerditbetter') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in catalog %}
+                <tr>
+                    <td><code>{{ event.name }}</code></td>
+                    <td>{{ event.description }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p>{{ 'Any other custom event name can be used as well.'|t('nerditbetter') }}</p>
+
+    <h2>{{ 'Server-side tracking'|t('nerditbetter') }}</h2>
+
+    <h3>{{ 'Page views'|t('nerditbetter') }}</h3>
+    <p>{{ 'No changes to the templates are required to record page views.'|t('nerditbetter') }}</p>
+    <p>{{ 'The tracking script sends the page view, including the page title. The server adds the language, the HTTP status code, the IP address, and browser information.'|t('nerditbetter') }}</p>
+
+    <h3>{{ 'Formie integration'|t('nerditbetter') }}</h3>
+    <p>{{ 'When Formie form tracking is enabled, successfully submitted forms are recorded on the server automatically. No changes to the form template are required.'|t('nerditbetter') }}</p>
+    <pre><code>{% verbatim %}{{ craft.formie.renderForm('kontakt') }}{% endverbatim %}</code></pre>
+
+    <h3>{{ 'Custom server-side events'|t('nerditbetter') }}</h3>
+    <p>{{ 'Custom events can be triggered directly in a Twig template, for example when a purchase is completed on a confirmation page.'|t('nerditbetter') }}</p>
+    <p>{{ 'The event is recorded when the template is rendered and does not depend on a client-side tracking script running.'|t('nerditbetter') }}</p>
+    <pre><code>{% verbatim %}{% do craft.app.plugins.getPlugin('nerditbetter').capture.record('purchase', {
+    value: 49,
+    currency: 'EUR',
+    transaction_id: order.number,
+}) %}{% endverbatim %}</code></pre>
+    <p>{{ 'Server-side events use the same event names as client-side tracking. Additional event parameters such as {value}, {currency}, and {transactionId} can be passed directly.'|t('nerditbetter', {
+        value: valueCode,
+        currency: currencyCode,
+        transactionId: transactionCode,
+    })|raw }}</p>
+    <p>{{ 'No tracking events are recorded in the Craft preview or in the control panel.'|t('nerditbetter') }}</p>

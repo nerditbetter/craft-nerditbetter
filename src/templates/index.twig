@@ -1,0 +1,135 @@
+{% extends "_layouts/cp" %}
+
+{% set title = "nerditbetter® Events"|t('nerditbetter') %}
+
+{% block pageTitle %}
+    <div class="nb-page-title">
+        <h1 id="page-heading" class="screen-title" title="{{ title }}">{{ title }}</h1>
+        <p class="nb-events-intro">{{ 'The last {count} events sent to nerditbetter, or waiting to be sent, are listed here.'|t('nerditbetter', { count: plugin.outbox.historyLimit() }) }}</p>
+    </div>
+    <div id="revision-indicators"></div>
+{% endblock %}
+
+{% block actionButton %}
+    {% include 'nerditbetter/_events-buttons' %}
+{% endblock %}
+
+{% block content %}
+    {% if not configured %}
+        <p class="warning">{{ 'Tracking stays off until this site has an ingest key in the plugin settings or in an environment variable.'|t('nerditbetter') }}</p>
+    {% endif %}
+
+    {% if events is empty %}
+        <p class="zilch">{{ 'No events.'|t('nerditbetter') }}</p>
+    {% else %}
+        <div id="nb-events" class="tablepane">
+            <div class="tableview">
+                <table class="data fullwidth">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ 'Date'|t('nerditbetter') }}</th>
+                            <th scope="col">{{ 'Time'|t('nerditbetter') }}</th>
+                            <th scope="col">{{ 'Site'|t('nerditbetter') }}</th>
+                            <th scope="col">{{ 'Type'|t('nerditbetter') }}</th>
+                            <th scope="col">{{ 'Name'|t('nerditbetter') }}</th>
+                            <th scope="col">{{ 'Page'|t('nerditbetter') }}</th>
+                            <th scope="col">{{ 'Visitor'|t('nerditbetter') }}</th>
+                            <th scope="col">{{ 'Origin'|t('nerditbetter') }}</th>
+                            <th scope="col">{{ 'Status'|t('nerditbetter') }}</th>
+                            <th scope="col">{{ 'Reason'|t('nerditbetter') }}</th>
+                            <th scope="col">{{ 'Flags'|t('nerditbetter') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in events %}
+                            {% set nameLabel = row.name == 'update' ? 'Update'|t('nerditbetter') : row.name %}
+                            {% set originLabel = row.origin == 'client' ? 'Client'|t('nerditbetter') : (row.origin == 'server' ? 'Server'|t('nerditbetter') : row.origin) %}
+                            {% set visitorLabel = row.visitor == 'Anonymous' ? 'Anonymous'|t('nerditbetter') : row.visitor %}
+                            {% set flags = [
+                                row.cookies ? 'Cookie'|t('nerditbetter') : null,
+                                row.internal ? 'Internal'|t('nerditbetter') : null,
+                                row.test ? 'Test'|t('nerditbetter') : null,
+                            ]|filter %}
+                            <tr data-row-id="{{ row.rowId }}" tabindex="0">
+                                <td data-title="{{ 'Date'|t('nerditbetter') }}">{{ row.date }}</td>
+                                <td data-title="{{ 'Time'|t('nerditbetter') }}">{{ row.clock }}</td>
+                                <td data-title="{{ 'Site'|t('nerditbetter') }}">{{ row.site }}</td>
+                                <td data-title="{{ 'Type'|t('nerditbetter') }}">{{ row.typePhrase|t('nerditbetter') }}</td>
+                                <td data-title="{{ 'Name'|t('nerditbetter') }}">{{ nameLabel }}</td>
+                                <td class="code" data-title="{{ 'Page'|t('nerditbetter') }}">{{ row.page }}</td>
+                                <td class="code" data-title="{{ 'Visitor'|t('nerditbetter') }}">{{ visitorLabel }}</td>
+                                <td data-title="{{ 'Origin'|t('nerditbetter') }}">{{ originLabel }}</td>
+                                <td data-title="{{ 'Status'|t('nerditbetter') }}">{% include 'nerditbetter/_status' with { status: row.status } %}</td>
+                                <td data-title="{{ 'Reason'|t('nerditbetter') }}">{% if row.reason and row.reason != 'accepted' %}{{ row.reason }}{% endif %}</td>
+                                <td data-title="{{ 'Flags'|t('nerditbetter') }}">{{ flags|join(', ') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+
+{% css %}
+#page-title {
+    flex: 1 1 auto;
+    align-items: start;
+    min-width: 0;
+}
+.nb-events-intro {
+    margin: 0.15rem 0 0;
+    color: var(--gray-600);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+#nb-events tbody tr {
+    cursor: pointer;
+}
+#nb-events tbody tr:focus-visible {
+    outline: 2px solid var(--gray-400);
+    outline-offset: -2px;
+}
+{% endcss %}
+
+{% js %}
+(() => {
+    const clearForm = document.querySelector('#nb-clear');
+    if (clearForm) {
+        clearForm.addEventListener('submit', (event) => {
+            const message = clearForm.getAttribute('data-confirm');
+            if (message && !window.confirm(message)) {
+                event.preventDefault();
+            }
+        });
+    }
+    const root = document.querySelector('#nb-events');
+    if (!root) {
+        return;
+    }
+    const open = (row) => {
+        new Craft.CpScreenSlideout('nerditbetter/events/detail', {
+            params: { rowId: row.getAttribute('data-row-id') },
+        });
+    };
+    root.addEventListener('click', (event) => {
+        const row = event.target.closest('[data-row-id]');
+        if (!row) {
+            return;
+        }
+        open(row);
+    });
+    root.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') {
+            return;
+        }
+        const row = event.target.closest('[data-row-id]');
+        if (!row) {
+            return;
+        }
+        event.preventDefault();
+        open(row);
+    });
+})();
+{% endjs %}
+{% endblock %}

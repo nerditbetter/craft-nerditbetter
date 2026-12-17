@@ -1,0 +1,45 @@
+{
+  "name": "nerditbetter/craft-nerditbetter",
+  "description": "Official nerditbetter® integration for Craft CMS",
+  "homepage": "https://nerditbetter.com",
+  "license": "proprietary",
+  "type": "craft-plugin",
+  "require": {
+    "php": ">=8.2",
+    "craftcms/cms": "^5.6.0"
+  },
+  "authors": [
+    {
+      "name": "Markus Antoni",
+      "homepage": "https://markus-antoni.de",
+      "role": "Developer"
+    }
+  ],
+  "support": {
+    "source": "https://github.com/nerditbetter/craft-nerditbetter",
+    "issues": "https://github.com/nerditbetter/craft-nerditbetter/issues"
+  },
+  "autoload": {
+    "psr-4": {
+      "nerditbetter\\craft\\": "src/"
+    }
+  },
+  "extra": {
+    "handle": "nerditbetter",
+    "name": "nerditbetter",
+    "developer": "nerditbetter",
+    "developerUrl": "https://nerditbetter.com/",
+    "documentationUrl": "https://github.com/nerditbetter/craft-nerditbetter#readme",
+    "class": "nerditbetter\\craft\\Plugin"
+  },
+  "config": {
+    "sort-packages": true,
+    "platform": {
+      "php": "8.2"
+    },
+    "allow-plugins": {
+      "yiisoft/yii2-composer": true,
+      "craftcms/plugin-installer": true
+    }
+  }
+}
