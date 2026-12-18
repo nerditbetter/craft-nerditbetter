@@ -408,6 +408,10 @@
     if (pageId) {
       hit.page_id = pageId;
     }
+    var url = clean(window.location.href, 4096);
+    if (url) {
+      hit.url = url;
+    }
     return withConsent(hit);
   }
 
@@ -465,6 +469,7 @@
       kind: "page",
       page_id: pageId,
       update: true,
+      url: clean(window.location.href, 4096),
       scroll_percent: maxScroll,
       engaged_ms: engagedTotal(),
     };

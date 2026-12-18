@@ -434,6 +434,10 @@ class Capture extends Component
             'props' => $props,
             'conversion_key' => 'form_submit',
         ];
+        $origin = $this->requestOriginUrl();
+        if ($origin !== '') {
+            $hit['url'] = $origin;
+        }
         if ($formName !== '' && $formName !== 'form_submit') {
             $hit['event_name'] = $formName;
         }
@@ -495,6 +499,10 @@ class Capture extends Component
         $hit = $this->eventHit($raw);
         if ($hit === null) {
             return false;
+        }
+        $origin = $this->requestOriginUrl();
+        if ($origin !== '') {
+            $hit['url'] = $origin;
         }
         $decorated = $this->decorate($hit, 'server', $site);
         if ($decorated === null) {
@@ -582,7 +590,14 @@ class Capture extends Component
         ];
         $this->attachMeasured($hit, $raw);
         if (($raw['update'] ?? false) === true) {
+            $url = $this->browserPageUrl($raw);
+            if ($url === null) {
+                return null;
+            }
             $hit['update'] = true;
+            if ($url !== '') {
+                $hit['url'] = $url;
+            }
             return $this->withBrowserFacts($hit, $raw);
         }
         $requestId = $this->idOrNull(isset($raw['request_id']) ? (string) $raw['request_id'] : null);
@@ -712,12 +727,19 @@ class Capture extends Component
         if (!is_array($props) || array_is_list($props)) {
             $props = [];
         }
+        $url = $this->browserPageUrl($raw);
+        if ($url === null) {
+            return null;
+        }
         $hit = [
             'kind' => 'event',
             'event_id' => $eventId,
             'type' => $type,
             'props' => $props === [] ? new \stdClass() : $props,
         ];
+        if ($url !== '') {
+            $hit['url'] = $url;
+        }
         if ($name !== '' && $name !== $type) {
             $hit['event_name'] = $name;
         }
@@ -1121,6 +1143,40 @@ class Capture extends Component
             return '';
         }
         return $url;
+    }
+
+    /**
+     * Page URL from a browser hit.
+     * An empty string means the hit named no URL. Null means the URL is not on this site
+     * and the hit must not be forwarded without it.
+     *
+     * @param array<string, mixed> $raw Browser payload
+     * @return string|null
+     */
+    private function browserPageUrl(array $raw): ?string
+    {
+        if (!isset($raw['url']) || !is_string($raw['url']) || $raw['url'] === '') {
+            return '';
+        }
+        $url = $this->sameHostUrl($this->clip($raw['url'], 4096));
+        return $url === '' ? null : $url;
+    }
+
+    /**
+     * Origin of the current web request, used as the page URL of a server event.
+     * The ingest allow-list sees this host. A console request has none.
+     */
+    private function requestOriginUrl(): string
+    {
+        $request = Craft::$app->getRequest();
+        if (!$request instanceof Request) {
+            return '';
+        }
+        $host = strtolower(rtrim(trim((string) $request->getHostName()), '.'));
+        if ($host === '' || preg_match('/^[a-z0-9.-]+$/', $host) !== 1) {
+            return '';
+        }
+        return ($request->getIsSecure() ? 'https' : 'http') . '://' . $host . '/';
     }
 
     /**

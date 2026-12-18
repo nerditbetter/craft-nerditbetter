@@ -216,6 +216,7 @@ test("pageviews=off disables page, replay and vitals but keeps unlinked events",
   assert.equal(recordings, 0);
   assert.ok(requests.every(({ url }) => url === "/pulse"));
   assert.ok(hits.every((hit) => hit.kind === "event" && !Object.hasOwn(hit, "page_id")));
+  assert.ok(hits.every((hit) => hit.url === "https://site.test/example"));
   assert.ok(hits.some((hit) => hit.type === "form_start"));
   assert.deepEqual(
     hits.filter((hit) => hit.type === "form_submit").map((hit) => hit.event_id),
@@ -255,7 +256,8 @@ test("without the switch, page tracking and replay run and fonts are embedded be
 
   assert.equal(form.querySelector("input[name='nbPageId']").value, id);
   assert.ok(hits.some((hit) => hit.kind === "page" && hit.page_id === id));
-  assert.ok(hits.some((hit) => hit.kind === "page" && hit.update && hit.lcp_ms === 331));
+  assert.ok(hits.some((hit) => hit.kind === "page" && hit.update && hit.lcp_ms === 331 && hit.url === "https://site.test/example"));
+  assert.ok(hits.filter((hit) => hit.kind === "event").every((hit) => hit.url === "https://site.test/example"));
   assert.ok(hits.some((hit) => hit.type === "consent" && hit.page_id === id));
   assert.ok(head.some((element) => element.src === "/vitals.js"));
   const replay = requests.find(({ url }) => url === "https://replay.test/v1/replay");
